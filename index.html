@@ -1385,14 +1385,50 @@ const schichtPrivatStorageKey = storagePrefix + 'schichtPrivatTage';
 function ladeSchichtPrivatTage(){ try { return new Set(JSON.parse(localStorage.getItem(schichtPrivatStorageKey) || '[]')); } catch(e){ return new Set(); } }
 function speichereSchichtPrivatTage(set){ localStorage.setItem(schichtPrivatStorageKey, JSON.stringify(Array.from(set))); }
 
-// Export der reinen Dienst-Kürzel (Schichtplan + Privattage) als JSON-Datei zum
-// Import in "Das Auge Gottes". KEINE Nachweis-/Zeit-/Klartextdaten — nur Kürzel.
-function exportiereSchichtplan(){
+// Export für den Import in "Das Auge Gottes".
+// version:2 (René-Freigabe 2026-12-26, einmalige Erweiterung): zusätzlich zu den
+// reinen Dienst-Kürzeln (schichtplan/privatTage) jetzt auch die ECHTEN gearbeiteten
+// Zeiten aller Monate (aus diakonie_local_data_* ENTSCHLÜSSELT) + Stammdaten.
+// Der Schlüssel liegt in dieser Seite vor → hier entschlüsseln. v1-Form bleibt als
+// Teilmenge erhalten (schichtplan/privatTage unverändert), nur `version` steigt.
+const CELL_FELD_MAP = { 'frueh-von':'fv', 'frueh-bis':'fb', 'spaet-von':'sv', 'spaet-bis':'sb', 'bemerkung':'bem' };
+async function sammleMonateFuerExport(){
+    const monate = {};
+    const prefix = storagePrefix + 'data_';
+    const keys = Object.keys(localStorage).filter(k => /^diakonie_local_data_\d{4}-\d{2}$/.test(k));
+    for (const k of keys){
+        const jjjjMm = k.slice(prefix.length);
+        let p;
+        try { p = JSON.parse(await entschluesseln(localStorage.getItem(k))); }
+        catch(e){ console.warn('Export: Monat übersprungen (nicht lesbar):', jjjjMm, e); continue; }
+        const tage = {};
+        const cells = p && p.cells ? p.cells : {};
+        Object.keys(cells).forEach(id => {
+            const m = id.match(/^cell-(\d+)-(frueh-von|frueh-bis|spaet-von|spaet-bis|bemerkung)$/);
+            if (!m) return;
+            const wert = cells[id];
+            if (wert === '' || wert == null) return;
+            const feld = CELL_FELD_MAP[m[2]];
+            (tage[m[1]] = tage[m[1]] || {})[feld] = wert;
+        });
+        monate[jjjjMm] = { tage };
+    }
+    return monate;
+}
+async function exportiereSchichtplan(){
+    let sa = parseInt(localStorage.getItem(storagePrefix+'stellenanteil'), 10);
+    if (isNaN(sa) || sa < 1) sa = 100;
     const daten = {
         app: 'arbeitszeitnachweis',
-        version: 1,
+        version: 2,
         schichtplan: ladeSchichtplan(),
-        privatTage: Array.from(ladeSchichtPrivatTage())
+        privatTage: Array.from(ladeSchichtPrivatTage()),
+        monate: await sammleMonateFuerExport(),
+        einstellung: {
+            name: localStorage.getItem(storagePrefix+'global_username') || '',
+            stellenanteil: sa,
+            unterschrift: localStorage.getItem(storagePrefix+'globale_unterschrift') || ''
+        }
     };
     const json = JSON.stringify(daten, null, 2);
     const blob = new Blob([json], { type: 'application/json' });

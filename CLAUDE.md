@@ -29,6 +29,16 @@ exakt gestylte `<div>`s mit `white-space:pre-wrap` ersetzt, danach
 rückstandslos wiederhergestellt. Betrifft nur den Export-Pfad in
 `speichernAlsPDF()`, nie `localStorage`/Service-Worker.
 
+## Dienste-Export v2 (2026-12-26, René-Freigabe für einmalige Erweiterung)
+`exportiereSchichtplan()` liefert jetzt `version:2`: zusätzlich zu `schichtplan`/
+`privatTage` (v1-Teilmenge, unverändert) auch alle Monate ENTSCHLÜSSELT
+(`monate:{ "YYYY-MM": { tage:{ "<Tag>":{fv,fb,sv,sb,bem} } } }`, aus
+`diakonie_local_data_*` über den in-page Schlüssel) und `einstellung:{ name,
+stellenanteil, unterschrift }` (aus `global_username`/`stellenanteil`/
+`globale_unterschrift`). Nur-lesend, kein localStorage-Schema geändert. Die
+Funktion ist dadurch `async` (entschlüsseln). Zielimport: „Das Auge Gottes".
+`sw.js` CACHE_NAME v5→v6. Kein Commit/Push (René pusht nach Vorschau).
+
 ## Wichtig bei jeder künftigen Änderung
 Dieses Repo deployt automatisch live bei Push — **vor jedem Push Vorschau
 zeigen und Renés Freigabe einholen** (Standard-Regel, hier besonders wichtig
