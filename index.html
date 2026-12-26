@@ -263,7 +263,7 @@
         </ul>
         <div class="mail">📧 Versenden an: <strong>Gaby.willner@ekhn.de</strong></div>
         <div style="background:rgba(232,195,158,.15);border:1px solid #B87333;border-radius:10px;padding:10px 12px;margin:14px 0 16px;font-size:13px;color:#E8C39E;line-height:1.5;">
-            ⚠️ <strong>Wichtig:</strong> Wenn Sie diese App vom Homescreen entfernen, werden <strong>alle eingegebenen Daten unwiderruflich gelöscht</strong> und können nicht wiederhergestellt werden.
+            ⚠ <strong>Wichtig:</strong> Wenn Sie diese App vom Homescreen entfernen, werden <strong>alle eingegebenen Daten unwiderruflich gelöscht</strong> und können nicht wiederhergestellt werden.
         </div>
         <button onclick="overlaySchliessen()">Verstanden</button>
     </div>
@@ -305,7 +305,7 @@
     <div id="sidebarTabs">
         <button type="button" class="sidebar-tab-btn aktiv" id="tabBtnMonate" onclick="zeigeSidebarTab('monate')">📁 Monate</button>
         <button type="button" class="sidebar-tab-btn" id="tabBtnSchicht" onclick="zeigeSidebarTab('schicht')">🗓 Schicht</button>
-        <button type="button" class="sidebar-tab-btn" id="tabBtnEinstellungen" onclick="zeigeSidebarTab('einstellungen')">⚙️ Einstellungen</button>
+        <button type="button" class="sidebar-tab-btn" id="tabBtnEinstellungen" onclick="zeigeSidebarTab('einstellungen')">⚙ Einstellungen</button>
     </div>
     <div id="sidebarMonateListe"></div>
     <div id="sidebarSchicht">
@@ -325,7 +325,7 @@
         </div>
         <div class="settings-block">
             <label>Unterschrift</label>
-            <button type="button" id="btnUnterschriftOeffnen" onclick="oeffneUnterschriftModal()">✍️ Unterschrift hinterlegen</button>
+            <button type="button" id="btnUnterschriftOeffnen" onclick="oeffneUnterschriftModal()">✍ Unterschrift hinterlegen</button>
             <div id="settingsSigPreviewWrap">
                 <img id="settingsSigPreview" alt="Hinterlegte Unterschrift">
                 <div id="settingsSigLeer">Noch keine Unterschrift hinterlegt.</div>
@@ -338,7 +338,7 @@
 <!-- UNTERSCHRIFT-OVERLAY (global, einmal hinterlegt, gilt für alle Monate) -->
 <div id="unterschriftModal">
     <div id="unterschriftBox">
-        <div class="us-head">✍️ Unterschrift hinterlegen</div>
+        <div class="us-head">✍ Unterschrift hinterlegen</div>
         <div class="us-body">
             <div id="unterschriftCanvasWrap">
                 <canvas id="unterschriftCanvas" width="320" height="150"></canvas>
@@ -359,7 +359,7 @@
         <button type="button" id="schichtKalCloseBtn" onclick="schliesseSchichtKalender()" aria-label="Schließen">✕</button>
     </div>
     <div id="schichtKalToolbar">
-        <button type="button" id="btnSchichtMehrfach" onclick="toggleSchichtMehrfachModus()">☑️ Mehrfachauswahl</button>
+        <button type="button" id="btnSchichtMehrfach" onclick="toggleSchichtMehrfachModus()">☑ Mehrfachauswahl</button>
         <button type="button" id="btnSchichtListenmodus" onclick="toggleSchichtListenmodus()">📋 Liste</button>
     </div>
     <div id="schichtKalScroll">
@@ -428,7 +428,7 @@
             <textarea id="tagesBemerkung" rows="2" oninput="autoGrow(this);speichereTagesEntwurf()" placeholder="z.B. Krank, Urlaub, Fortbildung ..."></textarea>
         </div>
         <button type="button" id="btnUebertragen" onclick="uebertrageHeute()">✅ Übertragen</button>
-        <button type="button" id="btnFreieTage" onclick="setzeFreieTage()">🏖️ Frei eintragen (ab morgen)</button>
+        <button type="button" id="btnFreieTage" onclick="setzeFreieTage()">🏖 Frei eintragen (ab morgen)</button>
         <div id="tagesUebertragenStatus"></div>
     </div>
 </div>
@@ -597,6 +597,17 @@ function zeitZuMinuten(str) {
     return h * 60 + m;
 }
 
+// Wochensoll aus Stellenanteil (39-Std.-Vollzeitwoche) — zentrale, wiederverwendete Logik
+function berechneSollMinProWoche() {
+    let stellenanteil = parseInt(localStorage.getItem(storagePrefix+'stellenanteil'), 10);
+    if (isNaN(stellenanteil) || stellenanteil < 1) stellenanteil = 100;
+    return Math.round(39 * 60 * stellenanteil / 100);
+}
+function minutenZuHHMM(min) {
+    const h = Math.floor(min / 60), m = min % 60;
+    return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+}
+
 function zeigGesamtzeit() {
     const mVal  = document.getElementById('monthInput').value;
     if (!mVal) { alert('Bitte zuerst einen Monat wählen.'); return; }
@@ -644,7 +655,7 @@ function zeigGesamtzeit() {
     // Soll-Stunden aus Stellenanteil (bezogen auf 39-Std.-Vollzeitwoche)
     let stellenanteil = parseInt(localStorage.getItem(storagePrefix+'stellenanteil'), 10);
     if (isNaN(stellenanteil) || stellenanteil < 1) stellenanteil = 100;
-    const sollMinProWoche = Math.round(39 * 60 * stellenanteil / 100);
+    const sollMinProWoche = berechneSollMinProWoche();
 
     // Wochenübersicht
     const kwKeys = Object.keys(wochenMap).sort((a,b) => Number(a)-Number(b));
@@ -1045,6 +1056,9 @@ async function handleMonthUpdate(isManualChange){
     // Keine gespeicherten Daten → Vordaten einsetzen falls vorhanden
     if (!datenGefunden) applyVordaten(mi.value);
 
+    // Schichtplan-Vorbelegung (U=Urlaub / X=Frei) für noch leere Tage
+    wendeSchichtVorbelegungAn();
+
     // Datum bei manuellem Monatswechsel zurücksetzen
     if (isManualChange){
         document.getElementById('sigDate').value = '';
@@ -1279,7 +1293,7 @@ function zeigeSidebarTab(tab){
     document.getElementById('tabBtnMonate').classList.toggle('aktiv', tab==='monate');
     document.getElementById('tabBtnSchicht').classList.toggle('aktiv', tab==='schicht');
     document.getElementById('tabBtnEinstellungen').classList.toggle('aktiv', tab==='einstellungen');
-    const titel = { monate:'📁 Monats-Archiv', schicht:'🗓 Schichtplanung', einstellungen:'⚙️ Einstellungen' };
+    const titel = { monate:'📁 Monats-Archiv', schicht:'🗓 Schichtplanung', einstellungen:'⚙ Einstellungen' };
     document.getElementById('sidebarTitel').textContent = titel[tab];
     if (tab==='einstellungen') ladeEinstellungenUI();
     persistUiState({sidebarTab:tab});
@@ -1668,6 +1682,8 @@ function uebernehmeSchichtDienst(){
     betroffeneTage.forEach(key => { if (codes.length) plan[key] = codes; else delete plan[key]; });
     speichereSchichtplan(plan);
     schichtAktualisiereBadgesFuerTage(betroffeneTage);
+    // Nachweis des aktuell angezeigten Monats sofort nachziehen (U/X → Vorbelegung)
+    wendeSchichtVorbelegungAn();
     schliesseSchichtTagOverlay();
     if (!schichtAktivesTagDatum) schichtAuswahlZuruecksetzen();
 }
@@ -1678,6 +1694,53 @@ function loescheSchichtTag(){
     speichereSchichtplan(plan);
     schichtAktualisiereBadgesFuerTage([schichtAktivesTagDatum]);
     schliesseSchichtTagOverlay();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCHICHTPLAN → NACHWEIS: Vorbelegung
+   U (Urlaub): Frühdienst 06:00 bis 06:00+Tagessoll, Spät 00:00/00:00,
+               Bemerkung "Urlaub". Tagessoll = Wochensoll / 6 Arbeitstage (6-Tage-Woche).
+   X (Frei):   alle vier Zeitfelder 00:00, Bemerkung "Frei".
+   Belegt NUR Tage des aktuell angezeigten Monats, bei denen NOCH KEIN
+   Wert manuell erfasst ist — bestehende Werte bleiben unangetastet und
+   überschreibbar. Greift nicht ins localStorage-Schema ein (schreibt nur
+   die identischen cell-*-Felder, Persistenz über bestehenden Autosave).
+═══════════════════════════════════════════════════════════ */
+function wendeSchichtVorbelegungAn(){
+    const mi = document.getElementById('monthInput');
+    if (!mi || !mi.value) return;
+    const [year, mNum] = mi.value.split('-').map(n => parseInt(n, 10));
+    const mIdx = mNum - 1;
+    const plan = ladeSchichtplan();
+    const daysInMonth = new Date(year, mIdx + 1, 0).getDate();
+    const tagessoll = Math.round(berechneSollMinProWoche() / 6);
+    let geaendert = false;
+    for (let i = 1; i <= daysInMonth; i++){
+        const codes = plan[schichtDatumKey(year, mIdx, i)] || [];
+        const istUrlaub = codes.includes('U');
+        const istFrei   = codes.includes('X');
+        if (!istUrlaub && !istFrei) continue;
+        const fv = document.getElementById(`cell-${i}-frueh-von`);
+        const fb = document.getElementById(`cell-${i}-frueh-bis`);
+        const sv = document.getElementById(`cell-${i}-spaet-von`);
+        const sb = document.getElementById(`cell-${i}-spaet-bis`);
+        const bem = document.getElementById(`cell-${i}-bemerkung`);
+        if (!fv || !fb || !sv || !sb || !bem) continue;
+        if (fv.value || fb.value || sv.value || sb.value || bem.value) continue; // nur leere Tage
+        if (istUrlaub){
+            fv.value = '06:00';
+            fb.value = minutenZuHHMM(6 * 60 + tagessoll);
+            sv.value = '00:00'; sb.value = '00:00';
+            bem.value = 'Urlaub';
+        } else {
+            fv.value = '00:00'; fb.value = '00:00';
+            sv.value = '00:00'; sb.value = '00:00';
+            bem.value = 'Frei';
+        }
+        autoGrow(bem);
+        geaendert = true;
+    }
+    if (geaendert) scheduleAutoSave();
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1698,7 +1761,7 @@ function speichernAlsPDF(){
 
     if (!window.html2canvas || !window.jspdf){
         wieder();
-        try { window.print(); } catch(e) { alert('ℹ️ Bitte in Safari öffnen.'); }
+        try { window.print(); } catch(e) { alert('ℹ Bitte in Safari öffnen.'); }
         return;
     }
 
