@@ -2117,6 +2117,13 @@ html.startansicht #tagesUebertragenStatus{margin-top:6px}
   window.addEventListener('load',passen); passen(); setTimeout(passen,400);
 })();
 </script>
+<style id="praegung-blatt">
+@media screen{
+body{background-image:none!important}
+body::before{content:"";position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:-1;pointer-events:none;background:url('praegung-blatt.png') repeat center top / min(390px,100vw);filter:none}
+html.startansicht #tagesKarte{background:rgba(255,255,255,.34)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+</style>
 </body>
 </html>
 </html>
