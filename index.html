@@ -2124,6 +2124,40 @@ body::before{content:"";position:fixed;left:0;top:0;width:100%;height:100lvh;z-i
 html.startansicht #tagesKarte{background:rgba(255,255,255,.34)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 </style>
+<script>
+// Einmaliger Umzug: exportiert alle Daten der App und verschwindet danach.
+(function () {
+    const ERLEDIGT = 'umzug_export_erledigt';
+    if (localStorage.getItem(ERLEDIGT)) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'umzugKnopf'; b.textContent = '⬇ Alle Daten für den Umzug exportieren';
+    b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:99000;min-height:56px;border:0;border-radius:18px;font:700 1rem Arial,sans-serif;color:#fff;background:linear-gradient(135deg,#17A2B0,#0E6E7A);box-shadow:0 6px 0 #09515a,0 12px 20px rgba(14,110,122,.4)';
+    const fertig = () => { localStorage.setItem(ERLEDIGT, new Date().toISOString()); b.remove(); };
+    b.onclick = async () => {
+        const daten = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.indexOf(storagePrefix) === 0) daten[k] = localStorage.getItem(k);
+        }
+        if (!Object.keys(daten).length) { alert('Hier sind keine Daten gespeichert.'); return; }
+        const text = JSON.stringify({ app: 'arbeitszeitnachweis', typ: 'speicher', v: 1, data: daten });
+        const name = 'arbeitszeitnachweis-daten.json';
+        for (const art of ['application/json', 'text/plain']) {
+            const datei = new File([text], name, { type: art });
+            if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+                try { await navigator.share({ files: [datei] }); fertig(); return; }
+                catch (e) { if (e.name === 'AbortError') return; }
+            }
+        }
+        const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        const a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        setTimeout(() => { if (confirm('Wurde die Datei gespeichert? Dann verschwindet der Knopf.')) fertig(); }, 1500);
+    };
+    document.body.appendChild(b);
+})();
+</script>
 </body>
 </html>
 </html>
