@@ -2158,6 +2158,175 @@ html.startansicht #tagesKarte{background:rgba(255,255,255,.34)!important;-webkit
     document.body.appendChild(b);
 })();
 </script>
+<style id="leiste-3d">
+#sidebarBackdrop{background:rgba(9,50,58,.34)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
+/* Milchglas ueber ruhigen Farbfeldern, rechte Kante mit Tiefe */
+#sidebarPanel{border-radius:0 30px 30px 0!important;border-right:1px solid rgba(255,255,255,.9)!important;
+  background:radial-gradient(70% 26% at 0 6%,rgba(23,162,176,.38),transparent 72%),radial-gradient(75% 30% at 100% 48%,rgba(127,214,222,.5),transparent 72%),radial-gradient(70% 30% at 10% 96%,rgba(14,110,122,.3),transparent 72%),rgba(238,243,245,.95)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(170%)!important;backdrop-filter:blur(30px) saturate(170%)!important;
+  box-shadow:inset -2px 0 0 #fff,6px 0 0 rgba(120,175,184,.45),24px 0 44px rgba(9,60,70,.34)!important}
+#sidebarHeader,#sidebarTabs{border-bottom:0!important}
+#sidebarHeader h3{font-size:18px!important;font-weight:800!important;text-shadow:0 1px 0 #fff!important}
+#sidebarCloseBtn{width:44px!important;height:44px!important;border-radius:50%!important;background:var(--s10-bg)!important;box-shadow:var(--s10-neu)!important}
+#sidebarTabs{gap:10px!important;padding:2px 14px 16px!important}
+#sidebarPanel .sidebar-tab-btn{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-height:60px!important;min-width:0!important;padding:8px 2px!important;font-size:11.5px!important;border-radius:18px!important;border:1px solid rgba(255,255,255,.85)!important;
+  background:linear-gradient(145deg,#fdfeff,#e3eaee)!important;box-shadow:-5px -5px 11px rgba(255,255,255,.95),6px 7px 13px rgba(9,60,70,.18),0 3px 0 rgba(120,175,184,.45)!important;transition:translate .15s,box-shadow .15s!important}
+#sidebarPanel .sidebar-tab-btn:active{translate:0 3px!important;box-shadow:var(--s10-ins)!important}
+#sidebarPanel .sidebar-tab-btn.aktiv{background:linear-gradient(160deg,#17A2B0,#0E6E7A 60%,#09515a)!important;border-color:rgba(255,255,255,.35)!important;translate:0 2px!important;box-shadow:inset 0 3px 8px rgba(0,30,36,.4),inset 0 -1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(23,162,176,.25)!important}
+/* Monate: erhabene Glaskarten */
+#sidebarPanel .sidebar-monat-eintrag{padding:16px!important;margin-bottom:14px!important;border-radius:18px!important;border:1px solid rgba(255,255,255,.9)!important;
+  background:linear-gradient(155deg,rgba(255,255,255,.82),rgba(255,255,255,.48))!important;box-shadow:inset 0 1px 0 #fff,0 6px 0 rgba(120,175,184,.38),0 12px 18px rgba(9,60,70,.16)!important;transition:translate .15s,box-shadow .15s!important}
+#sidebarPanel .sidebar-monat-eintrag.aktuell{background:linear-gradient(155deg,#17A2B0,#0E6E7A 62%,#09515a)!important;border-color:rgba(255,255,255,.45)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 0 #08424a,0 14px 22px rgba(9,60,70,.34)!important}
+#sidebarPanel .sidebar-monat-eintrag:active{translate:0 4px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 rgba(120,175,184,.38)!important}
+/* Einstellungen und Schicht: Glasbloecke, Felder eingedrueckt, Tasten erhaben */
+#sidebarPanel .settings-block,#sidebarSchicht .sidebar-schicht-hinweis{padding:14px!important;border-radius:20px!important;border:1px solid rgba(255,255,255,.9)!important;
+  background:linear-gradient(155deg,rgba(255,255,255,.66),rgba(255,255,255,.34))!important;box-shadow:inset 0 1px 0 #fff,0 6px 0 rgba(120,175,184,.28),0 14px 22px rgba(9,60,70,.14)!important;margin-bottom:18px!important}
+#sidebarPanel .settings-feld{background:var(--s10-bg)!important;border-color:rgba(255,255,255,.7)!important;box-shadow:inset 4px 4px 9px rgba(9,60,70,.16),inset -4px -4px 9px #fff!important}
+#sidebarEinstellungen button,#btnSchichtKalenderOeffnen{box-shadow:0 5px 0 rgba(9,81,90,.55),0 10px 16px rgba(9,60,70,.2)!important;transition:translate .15s,box-shadow .15s!important}
+#sidebarEinstellungen button:active,#btnSchichtKalenderOeffnen:active{translate:0 4px!important;box-shadow:0 1px 0 rgba(9,81,90,.55)!important}
+/* Bewegung nur einmal beim Oeffnen bzw. Wechseln */
+#sidebarPanel.aktiv .sidebar-tab-btn,#sidebarPanel.aktiv .sidebar-monat-eintrag,#sidebarPanel.aktiv .settings-block,#sidebarPanel.aktiv #sidebarSchicht>*{animation:leisteRein .6s cubic-bezier(.16,1,.3,1) backwards}
+#sidebarPanel.aktiv .sidebar-tab-btn:nth-child(2){animation-delay:70ms}
+#sidebarPanel.aktiv .sidebar-tab-btn:nth-child(3){animation-delay:140ms}
+#sidebarPanel.aktiv .sidebar-monat-eintrag:nth-child(1),#sidebarPanel.aktiv .settings-block:nth-child(1),#sidebarPanel.aktiv #sidebarSchicht>*:nth-child(1){animation-delay:160ms}
+#sidebarPanel.aktiv .sidebar-monat-eintrag:nth-child(2),#sidebarPanel.aktiv .settings-block:nth-child(2),#sidebarPanel.aktiv #sidebarSchicht>*:nth-child(2){animation-delay:230ms}
+#sidebarPanel.aktiv .sidebar-monat-eintrag:nth-child(3),#sidebarPanel.aktiv .settings-block:nth-child(3),#sidebarPanel.aktiv #sidebarSchicht>*:nth-child(3){animation-delay:300ms}
+#sidebarPanel.aktiv .sidebar-monat-eintrag:nth-child(n+4),#sidebarPanel.aktiv .settings-block:nth-child(n+4){animation-delay:370ms}
+@keyframes leisteRein{from{opacity:0;transform:perspective(700px) rotateY(-28deg) translateX(-26px)}}
+@media(prefers-reduced-motion:reduce){#sidebarPanel *{animation:none!important;transition:none!important}}
+</style>
+<style id="ueberall-3d">
+/* Milchglas, Neumorphismus und Tiefe fuer die Bedienoberflaeche. Das Dokument (#pdfArea) bleibt unberuehrt. */
+#tagesKarte{background:linear-gradient(155deg,rgba(255,255,255,.72),rgba(255,255,255,.42))!important;-webkit-backdrop-filter:blur(22px) saturate(170%)!important;backdrop-filter:blur(22px) saturate(170%)!important;
+  border:1px solid rgba(255,255,255,.95)!important;box-shadow:inset 0 1px 0 #fff,0 8px 0 rgba(120,175,184,.34),0 24px 36px rgba(9,60,70,.2)!important}
+.start-nav-btn,#btnZurueckTageseingabe,#btnFreieTage{border:1px solid rgba(255,255,255,.9)!important;background:linear-gradient(145deg,#fdfeff,#e3eaee)!important;
+  box-shadow:-5px -5px 11px rgba(255,255,255,.95),6px 7px 13px rgba(9,60,70,.18),0 4px 0 rgba(120,175,184,.45)!important;transition:translate .15s,box-shadow .15s!important}
+#btnTourenListe,#btnUebertragen,.steuerungs-leiste-mobil .knopf-design{border:1px solid rgba(255,255,255,.4)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 0 #09515a,0 12px 18px rgba(9,60,70,.28)!important;transition:translate .15s,box-shadow .15s!important}
+.start-nav-btn:active,#btnZurueckTageseingabe:active,#btnFreieTage:active{translate:0 4px!important;box-shadow:inset 3px 3px 7px rgba(9,60,70,.16),inset -3px -3px 7px #fff!important}
+#btnTourenListe:active,#btnUebertragen:active,.steuerungs-leiste-mobil .knopf-design:active{translate:0 5px!important;box-shadow:inset 0 3px 7px rgba(0,30,36,.35),0 1px 0 #09515a!important}
+.tages-zeit-feld,#tagesBemerkung{background:var(--s10-bg)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:inset 4px 4px 9px rgba(9,60,70,.17),inset -4px -4px 9px #fff!important}
+.tages-zeit-feld:focus-within,#tagesBemerkung:focus{box-shadow:inset 4px 4px 9px rgba(9,60,70,.17),inset -4px -4px 9px #fff,0 0 0 2px #17A2B0!important}
+/* Fenster: Glasscheiben mit Tiefe */
+#startOverlayBox,#unterschriftBox,#schichtTagBox,#pdfModalBox,#gesamtzeitModal>div,#updateBanner>div{
+  background:linear-gradient(155deg,rgba(255,255,255,.95),rgba(236,245,247,.88))!important;-webkit-backdrop-filter:blur(26px) saturate(170%)!important;backdrop-filter:blur(26px) saturate(170%)!important;
+  border:1px solid #fff!important;box-shadow:inset 0 1px 0 #fff,0 9px 0 rgba(120,175,184,.55),0 30px 50px rgba(9,60,70,.36)!important}
+.schicht-tag{box-shadow:inset 0 1px 0 #fff,0 4px 0 rgba(120,175,184,.45),0 6px 9px rgba(9,60,70,.14)!important;border-color:rgba(255,255,255,.9)!important}
+.schicht-tag:active{translate:0 3px!important;box-shadow:inset 0 2px 4px rgba(9,60,70,.25)!important}
+#schichtKalHeader{box-shadow:0 8px 18px rgba(9,60,70,.16)!important}
+.settings-feld{display:flex!important;align-items:center!important;gap:6px!important}.settings-feld input{flex:1!important;min-width:0!important}
+/* Bewegung nur einmal */
+.start-nav-btn,#tagesKarte>*{animation:steigAuf .7s cubic-bezier(.16,1,.3,1) backwards}
+.start-nav-btn:nth-of-type(2){animation-delay:60ms}.start-nav-btn:nth-of-type(3){animation-delay:120ms}
+#tagesKarte>:nth-child(1){animation-delay:140ms}#tagesKarte>:nth-child(2){animation-delay:200ms}#tagesKarte>:nth-child(3){animation-delay:260ms}
+#tagesKarte>:nth-child(4){animation-delay:320ms}#tagesKarte>:nth-child(5){animation-delay:380ms}#tagesKarte>:nth-child(n+6){animation-delay:440ms}
+#startOverlay.aktiv>*,#unterschriftModal[style*="flex"]>*,#schichtTagModal[style*="flex"]>*,#pdfModal.aktiv>*,#gesamtzeitModal[style*="flex"]>*{animation:fensterAuf .55s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes steigAuf{from{opacity:0;transform:perspective(800px) rotateX(-20deg) translateY(16px)}}
+@keyframes fensterAuf{from{opacity:0;transform:perspective(900px) rotateX(-14deg) translateY(30px) scale(.95)}}
+@media(prefers-reduced-motion:reduce){.start-nav-btn,#tagesKarte>*,#startOverlay>*,#unterschriftModal>*,#schichtTagModal>*,#pdfModal>*,#gesamtzeitModal>*{animation:none!important}}
+</style>
+<style id="ohne-tourenliste">#btnTourenListe{display:none!important}</style>
+<style id="maske-gross">
+/* Eingabemaske fuellt den Bildschirm, das Muster schimmert durch */
+@media screen and (max-width:814px){
+  #ansichtTageseingabe{padding:clamp(44px,6.5vh,60px) 0 max(4px,env(safe-area-inset-bottom))!important}
+  #startNav{margin-bottom:clamp(8px,1.5vh,14px)!important}
+  #tagesKarte{flex:1 1 auto!important;background:rgba(255,255,255,.3)!important;padding:clamp(14px,2.4vh,22px) 14px clamp(64px,9vh,80px)!important;margin-bottom:8px}
+  #tagesKarte .tages-dienst-block{margin-bottom:clamp(8px,1.8vh,20px)}
+  .tages-dienst-block h3{font-size:clamp(14px,2.3vh,18px)!important}
+  .tages-zeit-feld{padding:clamp(8px,1.6vh,16px) 14px!important;background:rgba(236,241,244,.74)!important}
+  .tages-zeit-feld label{font-size:clamp(11px,1.7vh,13px)}
+  .tages-zeit-feld input{font-size:clamp(18px,3.6vh,30px)!important}
+  #tagesBemerkung{font-size:clamp(14px,2.1vh,17px)!important;background:rgba(236,241,244,.74)!important;min-height:clamp(36px,7vh,90px)!important}
+  #btnUebertragen{min-height:clamp(44px,7.4vh,66px)!important;font-size:clamp(15px,2.5vh,20px)!important;margin-top:clamp(6px,1.4vh,14px)}
+  #btnFreieTage{min-height:clamp(40px,6.2vh,56px)!important;font-size:clamp(13px,2.1vh,16px)!important;margin-top:clamp(8px,1.6vh,14px)!important}
+}
+/* niedrige Bildschirme, z. B. Safari mit Adressleiste: alles kompakter, nichts verdeckt */
+@media screen and (max-width:814px) and (max-height:760px){
+  #ansichtTageseingabe{padding-top:30px!important}
+  #startNav{margin-bottom:6px!important}.start-nav-btn{min-height:40px!important;padding:6px!important}
+  #tagesKarte{padding:10px 12px 62px!important}
+  #uhrzeile{margin-bottom:6px!important}#uhrzeile #tagesDatumHeader{font-size:1.05rem!important}#uhrzeit{font-size:1.35rem!important;padding:8px 12px!important}
+  #tagesKarte .tages-dienst-block{margin-bottom:6px!important}.tages-dienst-block h3{font-size:13px!important;margin-bottom:4px!important}
+  .tages-zeit-feld{padding:4px 12px!important}.tages-zeit-feld input{font-size:17px!important}
+  #tagesBemerkung{min-height:34px!important;height:34px;padding:6px 12px!important;font-size:13px!important}
+  #btnUebertragen{min-height:42px!important;padding:8px!important;margin-top:2px}
+  #btnFreieTage{min-height:36px!important;padding:6px!important;margin-top:8px!important}
+  #tagesUebertragenStatus{margin-top:2px!important;min-height:0!important}
+}
+@media screen and (max-width:814px) and (max-height:600px){
+  .tages-dienst-block h3{display:none!important}
+}
+</style>
+<style id="feste-seite">html,body{overscroll-behavior:none}</style>
+<style id="uhrzeile-stil">
+#uhrzeile{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 16px;flex-shrink:0}
+#uhrzeile #tagesDatumHeader{margin:0;text-align:left;font-size:clamp(1.1rem,min(5.6vw,3.3vh),1.6rem);line-height:1.2;font-weight:800;min-width:0;flex:1;white-space:pre-line}
+#uhrzeit{font:800 clamp(1.45rem,min(8vw,4.2vh),2.15rem)/1 Arial,sans-serif;font-variant-numeric:tabular-nums;color:#fff;padding:12px 14px;border-radius:18px;white-space:nowrap;
+  background:linear-gradient(155deg,#17A2B0,#0E6E7A 62%,#09515a);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 0 #08424a,0 12px 18px rgba(9,60,70,.28)}
+@media (max-height:620px){#uhrzeile{margin-bottom:6px}#uhrzeile #tagesDatumHeader{font-size:1rem}#uhrzeit{font-size:1.3rem;padding:8px 12px}}
+</style>
+<style id="uhr-anzeige">
+/* reine Anzeige, kein Knopf */
+#uhrzeile #uhrzeit{background:none!important;border:0!important;box-shadow:none!important;padding:0 4px!important;color:#0E6E7A;font-weight:300;letter-spacing:.01em;
+  font-size:clamp(2rem,min(11vw,5.6vh),2.9rem)!important;text-shadow:0 1px 0 #fff;cursor:default;user-select:none;-webkit-user-select:none}
+@media screen and (max-height:760px){#uhrzeile #uhrzeit{font-size:1.9rem!important}}
+</style>
+<style id="uhr-praegung">
+/* Ziffern als Praegung: Flaechenfarbe mit heller Kante oben links und Schatten unten rechts */
+#uhrzeile #uhrzeit{font-weight:800!important;color:#cbd8dd!important;
+  text-shadow:-1.5px -1.5px 1px #fff,1.5px 1.5px 1px rgba(9,60,70,.42),3px 4px 7px rgba(9,60,70,.2)!important}
+</style>
+<script>
+// Wo es nichts zu scrollen gibt, laesst sich die Seite auch nicht ziehen (iPhone-Federn).
+document.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1) return;
+    var wurzel = document.scrollingElement;
+    if (wurzel.scrollHeight > window.innerHeight + 1) return;
+    var scrollbar = e.composedPath().some(function (el) {
+        if (!(el instanceof Element) || el === wurzel || el === document.body) return false;
+        if (el.tagName === 'CANVAS') return true;
+        var st = getComputedStyle(el);
+        return (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 1) || (/(auto|scroll)/.test(st.overflowX) && el.scrollWidth > el.clientWidth + 1);
+    });
+    if (!scrollbar && e.cancelable) e.preventDefault();
+}, { passive: false });
+</script>
+<script>
+// Datum und laufende Uhrzeit nebeneinander
+(function () {
+    var datum = document.getElementById('tagesDatumHeader');
+    if (!datum) return;
+    var zeile = document.createElement('div'), uhr = document.createElement('time');
+    zeile.id = 'uhrzeile'; uhr.id = 'uhrzeit';
+    datum.before(zeile); zeile.append(datum, uhr);
+    function stellen() { uhr.textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
+    // Wochentag in eine eigene Zeile; die App setzt den Text ggf. neu
+    function umbrechen() { var t = datum.textContent, neu = t.replace(/^([^\s,]+),?[  ]+(?=\d)/, '$1\n'); if (neu !== t) datum.textContent = neu; }
+    umbrechen(); new MutationObserver(umbrechen).observe(datum, { childList: true, characterData: true, subtree: true });
+    stellen(); setInterval(stellen, 5000);
+    document.addEventListener('visibilitychange', stellen);
+})();
+</script>
+<script src="monatsansicht.js"></script>
+<style id="ohne-stoppuhr">button[title="Gesamtarbeitszeit"]{display:none!important}</style>
+<style id="git-vorrang">
+#uhrzeile #tagesDatumHeader,html.startansicht #uhrzeile #tagesDatumHeader{font-size:clamp(1rem,min(5vw,3vh),1.4rem)!important;letter-spacing:-.01em!important}
+html.startansicht #uhrzeile #uhrzeit{font-size:clamp(1.8rem,min(9vw,5vh),2.4rem)!important}
+html.startansicht #tagesKarte{min-height:0!important}
+@media screen and (max-width:814px){
+  html.startansicht #ansichtTageseingabe{display:flex!important;flex-direction:column!important;height:calc(100dvh - max(10px,env(safe-area-inset-top)))!important}
+}
+#ansichtTageseingabe{zoom:1!important}
+#uhrzeile #tagesDatumHeader{white-space:pre-line!important;text-align:left!important;text-shadow:none!important}
+html.startansicht #startNav button,html.startansicht #btnFreieTage{background:linear-gradient(145deg,#fdfeff,#e3eaee)!important;color:#0E6E7A!important;box-shadow:-5px -5px 11px rgba(255,255,255,.95),6px 7px 13px rgba(9,60,70,.18),0 4px 0 rgba(120,175,184,.45)!important;border:1px solid rgba(255,255,255,.9)!important}
+html.startansicht #btnUebertragen{color:#fff!important}
+html.startansicht #tagesKarte{background:rgba(255,255,255,.3)!important}
+html.startansicht #tagesDatumHeader{text-shadow:none!important}
+#sidebarPanel,html.startansicht #sidebarPanel{background:radial-gradient(70% 26% at 0 6%,rgba(23,162,176,.38),transparent 72%),radial-gradient(75% 30% at 100% 48%,rgba(127,214,222,.5),transparent 72%),radial-gradient(70% 30% at 10% 96%,rgba(14,110,122,.3),transparent 72%),rgba(238,243,245,.95)!important}
+#sidebarPanel .sidebar-tab-btn.aktiv,#sidebarPanel .sidebar-monat-eintrag.aktuell,#sidebarPanel #btnUnterschriftOeffnen{color:#fff!important}
+#sidebarPanel #btnUnterschriftOeffnen{background:linear-gradient(155deg,#17A2B0,#0E6E7A 62%,#09515a)!important}
+</style>
 </body>
 </html>
 </html>
