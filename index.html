@@ -1620,18 +1620,15 @@ function schichtScrolleZuHeute(versuch){
     versuch = versuch || 0;
     const selector = schichtListenModus ? '#schichtListeContainer .schicht-liste-tag.heute' : '#schichtMonateContainer .schicht-tag.heute';
     const ziel = document.querySelector(selector);
-    if (ziel) {
-        ziel.scrollIntoView({ block: 'center' });
-        if (versuch < 3) {
-            setTimeout(() => {
-                const rect = ziel.getBoundingClientRect();
-                const scroller = document.getElementById('schichtKalScroll');
-                const scrollerRect = scroller.getBoundingClientRect();
-                if (rect.top < scrollerRect.top || rect.bottom > scrollerRect.bottom) {
-                    ziel.scrollIntoView({ block: 'center' });
-                }
-            }, 150);
-        }
+    const scroller = document.getElementById('schichtKalScroll');
+    if (ziel && scroller) {
+        // Nur den Scroll-Container verschieben (kein scrollIntoView, das auch Modal/Seite verschiebt)
+        const rect = ziel.getBoundingClientRect();
+        const scrollerRect = scroller.getBoundingClientRect();
+        const offset = rect.top - scrollerRect.top + scroller.scrollTop;
+        scroller.scrollTop = Math.max(0, offset - (scroller.clientHeight - rect.height) / 2);
+        // Nach Layout-/Modal-Übergang nachziehen, bis die Position stimmt
+        if (versuch < 4) setTimeout(() => schichtScrolleZuHeute(versuch + 1), 120);
         return;
     }
     if (versuch < 10) {
